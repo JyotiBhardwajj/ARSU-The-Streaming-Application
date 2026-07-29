@@ -2,27 +2,43 @@ package com.example.arsu.controller;
 
 import com.example.arsu.model.User;
 import com.example.arsu.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
+@Slf4j
 public class UserController {
-    @Autowired
-    private UserService userService;
+
+    private final UserService userService;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    public static class LoginRequest {
+        @NotBlank(message = "Username is required")
+        private String username;
+
+        @NotBlank(message = "Password is required")
+        private String password;
+    }
 
     @PostMapping("/register")
-    public User registerUser(@RequestBody User user) {
+    public User registerUser(@Valid @RequestBody User user) {
+        log.info("REST request to register user: {}", user.getUsername());
         return userService.registerUser(user);
     }
 
     @PostMapping("/login")
-    public User loginUser(@RequestBody User user) {
-        User user1 = userService.loginUser(user.getUsername(), user.getPassword());
-        if (user1 != null) {
-            return user1;
-        } else {
-            throw new RuntimeException("Invalid username or password");
-        }
+    public User loginUser(@Valid @RequestBody LoginRequest loginRequest) {
+        log.info("REST request to login user: {}", loginRequest.getUsername());
+        return userService.loginUser(loginRequest.getUsername(), loginRequest.getPassword());
     }
 }

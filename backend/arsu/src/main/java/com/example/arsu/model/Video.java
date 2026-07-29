@@ -1,21 +1,30 @@
 package com.example.arsu.model;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
 
 @Document(collection = "videos")
 @JsonIgnoreProperties(ignoreUnknown = true)
+@Getter
+@Setter
+@NoArgsConstructor
 public class Video {
     @Id
     @JsonProperty("id")
     private String id;
 
+    @NotBlank(message = "Title is required")
     @JsonProperty("title")
     private String title;
 
+    @NotBlank(message = "Description is required")
     @JsonProperty("description")
     private String description;
 
@@ -25,6 +34,7 @@ public class Video {
     @JsonProperty("thumbnail")
     private String thumbnail;
 
+    @NotBlank(message = "User ID is required")
     @JsonProperty("userId")
     private String userId;
 
@@ -34,10 +44,6 @@ public class Video {
     @JsonProperty("updatedAt")
     private Date updatedAt;
 
-    // Default constructor
-    public Video() {
-    }
-
     // Constructor with required fields
     public Video(String title, String description, String userId) {
         this.title = title;
@@ -45,71 +51,6 @@ public class Video {
         this.userId = userId;
         this.createdAt = new Date();
         this.updatedAt = new Date();
-    }
-
-    // All existing getters and setters remain the same
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public String getThumbnail() {
-        return thumbnail;
-    }
-
-    public void setThumbnail(String thumbnail) {
-        this.thumbnail = thumbnail;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
     @Override
