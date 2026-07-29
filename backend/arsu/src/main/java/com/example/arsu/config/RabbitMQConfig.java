@@ -10,7 +10,7 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue queue() {
-        return new Queue("example-queue", false);
+        return new Queue("example-queue", true);
     }
 
     @Bean

@@ -11,6 +11,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,7 +35,8 @@ public class VideoController {
     @Autowired
     private VideoRepository videoRepository;
 
-    private final Path videoLocation = Paths.get("/home/aryan/ARSU/Storage");
+    @Value("${video.storage.path:Storage}")
+    private String videoStoragePath;
 
     /**
      * Upload video API supporting both MultipartFile and File input types.
@@ -120,7 +122,7 @@ public class VideoController {
             }
 
             // Path to the HLS playlist
-            Path file = videoLocation.resolve(video.getUrl() + "/" + quality + ".m3u8");
+            Path file = Paths.get(videoStoragePath).resolve(video.getUrl() + "/" + quality + ".m3u8");
             if (!Files.exists(file)) {
                 logger.warn("HLS file not found at path: {}", file.toString());
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -159,7 +161,7 @@ public class VideoController {
             }
 
             // Path to the raw video file
-            Path file = videoLocation.resolve(video.getUrl());
+            Path file = Paths.get(videoStoragePath).resolve(video.getUrl());
             if (!Files.exists(file)) {
                 logger.warn("Raw video file not found at path: {}", file.toString());
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

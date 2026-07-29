@@ -1,11 +1,12 @@
 package com.example.arsu.service;
 
+import com.example.arsu.config.FfmpegProperties;
+import com.example.arsu.config.VideoProperties;
 import com.example.arsu.model.Video;
 import com.example.arsu.repository.VideoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -22,19 +23,26 @@ import java.util.*;
 public class VideoService {
     private static final Logger log = LoggerFactory.getLogger(VideoService.class);
 
-    @Value("${video.storage.path:/home/aryan/ARSU/Storage}")
-    private String STORAGE_DIR;
-
-    @Autowired
-    private VideoRepository videoRepository;
-
-    @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
-
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private final String STORAGE_DIR;
+    private final String ffmpegPath;
+    private final VideoRepository videoRepository;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final RedisTemplate<String, Object> redisTemplate;
 
     private static final String TOPIC = "video-processing";
+
+    @Autowired
+    public VideoService(VideoProperties videoProperties,
+                        FfmpegProperties ffmpegProperties,
+                        VideoRepository videoRepository,
+                        KafkaTemplate<String, String> kafkaTemplate,
+                        RedisTemplate<String, Object> redisTemplate) {
+        this.STORAGE_DIR = videoProperties.getStoragePath();
+        this.ffmpegPath = ffmpegProperties.getPath();
+        this.videoRepository = videoRepository;
+        this.kafkaTemplate = kafkaTemplate;
+        this.redisTemplate = redisTemplate;
+    }
 
     /**
      * Upload video with MultipartFile support.
@@ -58,6 +66,7 @@ public class VideoService {
             Files.copy(multipartFile.getInputStream(), originalFilePath);
 
             // Convert video to HLS
+            // TODO: Move video transcoding to an asynchronous Kafka worker.
             convertVideoToHLS(savedVideo.getId(), originalFilePath.toFile());
 
             // Set the URL to the local storage path
@@ -100,6 +109,7 @@ public class VideoService {
         }
 
         // Step 3: Convert video to HLS with multiple qualities
+        // TODO: Move video transcoding to an asynchronous Kafka worker.
         convertVideoToHLS(savedVideo.getId(), file);
 
         // Step 4: Set the URL to the unique file name
@@ -123,7 +133,7 @@ public class VideoService {
         Path outputDir = Paths.get(STORAGE_DIR, videoId);
 
         List<String> command = new ArrayList<>();
-        command.add("ffmpeg");
+        command.add(ffmpegPath);
         command.add("-i");
         command.add(inputFile.getAbsolutePath());
         command.add("-filter_complex");
@@ -193,7 +203,11 @@ public class VideoService {
         }
 
         String contentType = file.getContentType();
-        if (contentType == null || !contentType.startsWith("video/")) {
+        String originalFilename = file.getOriginalFilename();
+        boolean hasVideoMimeType = contentType != null && contentType.startsWith("video/");
+        boolean hasVideoExtension = originalFilename != null && originalFilename.matches("(?i).+\\.(mp4|mov|mkv|avi|webm|m4v)$");
+
+        if (!hasVideoMimeType && !hasVideoExtension) {
             throw new IllegalArgumentException("Invalid file type. Only video files are allowed");
         }
 

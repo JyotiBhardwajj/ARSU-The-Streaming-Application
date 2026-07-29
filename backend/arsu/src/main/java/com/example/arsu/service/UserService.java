@@ -2,6 +2,8 @@ package com.example.arsu.service;
 
 import com.example.arsu.model.User;
 import com.example.arsu.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -12,6 +14,8 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 public class UserService {
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
+
     @Autowired
     private UserRepository userRepository;
 
@@ -52,10 +56,19 @@ public class UserService {
     }
 
     private void cacheUser(User user) {
-        redisTemplate.opsForValue().set(user.getUsername(), user, 1, TimeUnit.HOURS);
+        try {
+            redisTemplate.opsForValue().set(user.getUsername(), user, 1, TimeUnit.HOURS);
+        } catch (Exception e) {
+            log.warn("Redis cache write skipped: {}", e.getMessage(), e);
+        }
     }
 
     private User getCachedUser(String username) {
-        return (User) redisTemplate.opsForValue().get(username);
+        try {
+            return (User) redisTemplate.opsForValue().get(username);
+        } catch (Exception e) {
+            log.warn("Redis cache read skipped: {}", e.getMessage(), e);
+            return null;
+        }
     }
 }

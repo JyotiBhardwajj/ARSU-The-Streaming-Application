@@ -14,11 +14,7 @@ const UploadVideo = () => {
         formData.append('file', file);
 
         try {
-            const response = await axios.post('/api/videos/upload', formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
+            const response = await axios.post('/api/videos/upload', formData);
             console.log('Video uploaded:', response.data);
         } catch (error) {
             console.error('Error uploading video:', error);
