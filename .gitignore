@@ -1,0 +1,50 @@
+# Operating System & Metadata
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+*Zone.Identifier*
+
+# IDE & Editor Configurations
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build Logs & Diagnostics
+*.log
+backend-build.log
+compose-up.log
+
+# Package Installers & Raw Archives
+*.deb
+*.rpm
+*.tgz
+*.tar.gz
+*.zip
+
+# Backend (Spring Boot / Maven)
+backend/arsu/target/
+backend/arsu/.mvn/timing.properties
+*.class
+*.jar
+*.war
+
+# Frontend (Node / React / Vite)
+arsu-frontend/node_modules/
+arsu-frontend/dist/
+arsu-frontend/dist-ssr/
+*.local
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Media Storage & Transcoded Video Chunks
+# Keeps the directory structure intact while ignoring binary video segments
+Storage/**
+!Storage/.gitkeep
